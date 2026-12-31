@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="いのオート">
+<title>いのオート</title>
+<style>
+:root{--paper:#ecebe5;--sheet:#f8f7f3;--ink:#17181a;--sub:#55575c;--line:#17181a;--hair:#c4c3bb;--red:#b8171f;--blue:#1d4f8c;--ok:#1b6b3a;--gothic:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;--mincho:"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 var(--gothic);padding-bottom:calc(76px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1,h2,h3{line-height:1.3;margin:0;text-wrap:balance}
+h1{font:800 27px/1.25 var(--mincho)}
+h2{font:800 21px/1.3 var(--mincho);margin:26px 0 10px;border-bottom:3px double var(--line);padding-bottom:5px}
+p{margin:8px 0}.sub{color:var(--sub);font-size:15px}
+.num{font-variant-numeric:tabular-nums}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:6px;background:var(--red);color:#fff;font-weight:700;font-size:18px;padding:10px 14px;margin:12px 0}
+.btn.b2{background:var(--sheet);color:var(--ink);border:1.5px solid var(--ink)}
+.btn:disabled{background:#d0cfc8;color:#6a6b6e;border:0}
+.money{display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px solid var(--line);border-bottom:1.5px solid var(--line);padding:8px 2px;margin:12px 0}
+.money b{font-size:25px}
+.rl{list-style:none;margin:0;padding:0}
+.rl button{display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);padding:12px 2px;min-height:62px}
+.rl .no{font:800 23px/1 var(--mincho)}
+.rl strong,.rl small{display:block}.rl small{color:var(--sub);font-size:14px}
+.st{font-size:14px;font-weight:700;white-space:nowrap}.plus{color:var(--ok)}.minus{color:var(--red)}
+.car{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center;font-weight:800;font-size:19px;border:1px solid #17181a;border-radius:3px;flex:none;line-height:1}
+.c1{background:#fff;color:#111}.c2{background:#1c1c1c;color:#fff}.c3{background:#d8202a;color:#fff}.c4{background:#1f63c4;color:#fff}.c5{background:#f6d51f;color:#111}.c6{background:#1f8a43;color:#fff}.c7{background:#ef7d1a;color:#111}.c8{background:#f3a0bd;color:#111}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid var(--line);margin:12px 0}
+.steps button{border:0;border-right:1px solid var(--line);background:var(--sheet);min-height:48px;font-weight:700;font-size:16px;padding:2px}
+.steps button:last-child{border:0}.steps [aria-current]{background:var(--ink);color:#fff}.steps button:disabled{color:#8b8c8e}
+.cond{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:16px}
+.cond b{font-size:18px}
+.wet{color:var(--blue)}
+/* 新聞 */
+.paperwrap{overflow-x:auto;background:var(--sheet);border:2px solid var(--line);-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse}
+.np{font-size:16px;line-height:1.3}
+.np th,.np td{border:1px solid var(--line);padding:5px 6px;text-align:center;vertical-align:middle;background:var(--sheet)}
+.np th button{border:0;background:none;padding:6px 2px;min-height:40px;font-weight:700;text-decoration:underline dotted;text-underline-offset:4px;white-space:nowrap}
+.np .fix{position:sticky;left:0;z-index:2;padding:0}
+.np .who{text-align:left;min-width:132px;padding:0}
+.np .who button{border:0;background:none;text-align:left;padding:6px;width:100%;min-height:62px}
+.np .who b{display:block;font:800 18px/1.25 var(--mincho);white-space:nowrap}
+.np .who small{font-size:13px;color:var(--sub);white-space:nowrap}
+.np .cn{width:36px;height:64px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:21px}
+.np .mk button{border:0;background:none;width:46px;min-height:62px;font-size:26px;font-weight:700;color:var(--red);padding:0}
+.np .tr{color:var(--red);font-weight:800;font-size:19px}
+.np .run{min-width:78px;font-size:14px;line-height:1.35;white-space:nowrap}
+.np .run b{font-size:18px}.np .run.w{background:#dfe8f3}
+.legend{font-size:14px;color:var(--sub)}
+.hint{border-left:5px solid var(--red);padding:4px 12px;margin:14px 0;background:var(--sheet)}
+/* 車券 */
+.types{display:flex;flex-wrap:wrap;gap:8px}
+.types button,.seg button{min-height:46px;padding:4px 12px;border:1.5px solid var(--ink);background:var(--sheet);font-weight:700;border-radius:4px}
+.types [aria-pressed=true],.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.seg{display:flex;gap:8px;margin:10px 0}
+.card{border:2px solid var(--red);background:var(--sheet);margin:12px 0}
+.card .h{background:var(--red);color:#fff;font-weight:700;text-align:center;padding:4px}
+.card table{width:100%}.card th,.card td{border:1px solid #dba9ab;padding:3px;text-align:center;font-size:15px}
+.card .nm{text-align:left;font-size:16px;white-space:nowrap}
+.pick{width:100%;min-height:42px;border:0;background:none;font-weight:800;font-size:18px;color:#a9474c}
+.pick[aria-pressed=true]{background:var(--ink);color:#fff}
+.amt{display:flex;align-items:center;gap:8px;margin:12px 0}.amt button{width:54px;height:50px;border:1.5px solid var(--ink);background:var(--sheet);font-size:22px;font-weight:700;border-radius:4px}.amt b{font-size:22px;min-width:110px;text-align:center}
+.slip{list-style:none;margin:0;padding:0}.slip li{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center;border-bottom:1px solid var(--hair);padding:8px 0}
+.slip .del{border:1px solid var(--ink);background:none;min-height:40px;border-radius:4px;padding:0 10px}
+.slip small{color:var(--sub)}
+/* レース */
+#track{display:block;width:100%;height:auto;background:var(--sheet);border:2px solid var(--line)}
+.order{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;margin:10px 0;align-items:center}
+.lapno{font:800 25px/1.2 var(--mincho)}
+.call{min-height:58px;font-size:18px;font-weight:700}
+/* 結果 */
+.tb{width:100%;background:var(--sheet)}.tb th,.tb td{border:1px solid var(--line);padding:6px;text-align:center;font-size:16px}.tb .l{text-align:left}
+.tane{margin:0;padding:0;list-style:none}.tane li{background:var(--sheet);border-left:5px solid var(--ink);padding:8px 12px;margin:8px 0;font-size:18px}
+.scroll{overflow-x:auto}
+.big{font:800 24px/1.4 var(--mincho);margin:14px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--ink);padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(3,1fr);z-index:9}
+nav button{background:none;border:0;color:#cfcfcb;min-height:62px;font-weight:700;font-size:17px;border-top:5px solid transparent}
+nav [aria-current]{color:#fff;border-top-color:var(--red)}
+dialog{border:2px solid var(--ink);background:var(--sheet);color:var(--ink);width:min(92vw,560px);max-height:84vh;padding:18px;overflow:auto}
+dialog::backdrop{background:rgba(15,15,18,.6)}
+dl{margin:0}dt{font:800 19px/1.4 var(--mincho);margin-top:16px}dd{margin:2px 0 0}
+.pl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);padding:10px 2px;min-height:58px}
+.pl b{font:800 19px/1.3 var(--mincho)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"><button data-t="home">レース</button><button data-t="zukan">選手図鑑</button><button data-t="words">用語</button></nav>
+<dialog id="dlg"><div id="dlgb"></div><button class="btn b2" id="dlgc">閉じる</button></dialog>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),app=$('#app');
+const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const yen=n=>Number(n).toLocaleString('ja-JP')+'円';
+const SIT=['良','湿','風','油','荒','斑'],SITW=['良走路（乾いた路面）','湿走路（濡れた路面）','風走路','油走路','荒走路','斑走路（乾いた所と濡れた所が混ざった路面）'];
+const START=10000;
+const TY={rt3:{n:'3連単',k:3,o:1,d:'1着・2着・3着を、順番どおりに当てる'},rf3:{n:'3連複',k:3,o:0,d:'3着までに入る3車を当てる。順番は問わない'},rtw:{n:'2連単',k:2,o:1,d:'1着・2着を、順番どおりに当てる'},rfw:{n:'2連複',k:2,o:0,d:'2着までに入る2車を当てる。順番は問わない'},wid:{n:'ワイド',k:2,o:0,d:'選んだ2車が、両方とも3着までに入れば当たり'},tns:{n:'単勝',k:1,o:0,d:'1着になる1車を当てる'},fns:{n:'複勝',k:1,o:0,d:'選んだ1車が3着までに入れば当たり（7車以下のときは2着までになることがある）'}};
+/* 保存 */
+const mem={};
+const load=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):mem[k]}catch(e){return mem[k]}};
+let saveOK=true;
+const save=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){saveOK=false}};
+let DB=load('inoauto_data')||{races:[]},S=load('inoauto_state')||{races:{}};
+const rs=id=>S.races[id]||(S.races[id]={marks:{},bets:[],done:false});
+const keep=()=>save('inoauto_state',S);
+/* 計算 */
+const label=(t,c)=>c.join(TY[t].o?'－':'＝');
+function odds(r,t,c){let o=r.odds?.[t];for(const x of c)o=o?.[x];return o??null}
+const oddsTxt=o=>o==null?'―':typeof o==='object'?`${o.min}〜${o.max}`:String(o);
+function pay(r,b){const same=(a,z)=>a.length===z.length&&(TY[b.t].o?a.every((x,i)=>+x===+z[i]):[...a].map(Number).sort().join()===[...z].map(Number).sort().join());
+  return (r.pay[b.t]||[]).filter(p=>same(p.c,b.c)).reduce((s,p)=>s+p.y*b.y/100,0)}
+const stake=id=>rs(id).bets.reduce((s,b)=>s+b.y,0);
+const back=r=>rs(r.id).done?rs(r.id).bets.reduce((s,b)=>s+pay(r,b),0):0;
+const dayRaces=d=>DB.races.filter(r=>r.date===d.date&&r.place===d.place);
+const wallet=r=>START+dayRaces(r).reduce((s,x)=>s+back(x)-(rs(x.id).done?stake(x.id):0),0);
+const P=(r,c)=>r.P.find(p=>p.car===+c);
+const jd=s=>{const d=new Date(s+'T00:00:00');return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${'日月火水木金土'[d.getDay()]}）`};
+const C=(n)=>`<span class="car c${n}">${n}</span>`;
+/* 会話のタネ */
+function facts(r){
+  const out=[],w=r.R.find(x=>x.o===1),wp=P(r,w.car),L=r.lap,last=L.length-1;/* L[i]は、その周に入る時点のゴール線通過順 */
+  out.push(`天気は${r.w}、走路は${SITW[r.sit]}。`+(r.sit===1?'雨の日は、ふだん速い選手でも結果が変わりやすい。':''));
+  const pop=r.pay.tns?.find(p=>p.c[0]===w.car)?.pop;
+  out.push(`勝ったのは${w.car}番の${wp.name}（${wp.lg}）。単勝の人気は${pop}番目だった。`);
+  const falls=r.R.filter(x=>x.acc);
+  for(const f of falls){let k=-1;L.forEach((l,i)=>{if(l.r.includes(f.car))k=i});
+    const pos=k<0?0:L[k].r.indexOf(f.car)+1,fell=f.acc.includes('落');
+    out.push(`${k<0?'スタート直後':`${L[k].n}周目`}に、${f.car}番の${P(r,f.car).name}が${fell?'落車':'競走をやめた'}。${pos?`その周に入る時は${pos===1?'先頭':pos+'番手'}だった。`:''}記録の略号は「${f.acc}」。`)}
+  let ch=0;for(let i=1;i<=last;i++)if(L[i].r[0]!==L[i-1].r[0])ch=i;
+  if(!ch)out.push(`${wp.name}は、記録の上では1周目に入る時からゴールまでずっと先頭。こういう勝ち方を「逃げ切り」と言う。`);
+  else{const old=L[ch-1].r[0],gone=falls.some(f=>f.car===old)&&!L[ch].r.includes(old);
+    out.push(gone?`${L[ch-1].n}周目に先頭の選手がいなくなり、${wp.name}が先頭に。その後は誰も抜けず、そのままゴール。`
+      :ch===last?`最後の1周に入る時は${old}番の${P(r,old).name}が先頭だったが、ゴールまでに${wp.name}が前に出た。`
+      :`${wp.name}は${L[ch-1].n}周目に先頭に立ち、そのまま押し切った。`)}
+  const t=r.pay.rt3?.[0];if(t)out.push(`3連単は${label('rt3',t.c)}で、100円が${yen(t.y)}。人気は${t.pop}番目${t.pop>=100?'の大きな穴':t.pop<=5?'で、堅い決着':''}。`);
+  return out}
+/* 画面 */
+let view={t:'home'},timer=0;
+function go(v){view=v;cancelAnimationFrame(timer);render();scrollTo(0,0)}
+function render(){document.querySelectorAll('nav button').forEach(b=>b.dataset.t===(view.t==='race'?'home':view.t)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  ({home,race,zukan,words})[view.t]()}
+const warn=()=>saveOK?'':'<p class="hint">この開き方では記録を保存できません。閉じると最初に戻ります。</p>';
+function home(){
+  if(!DB.races.length){app.innerHTML=`<h1>いのオート</h1><p>過去のレースを新聞で読み、予想して車券を買い、実際の結果と答え合わせをする練習帳です。</p>
+    <h2>はじめに一度だけ</h2><p>レースの記録ファイル「autorace-kiroku.json」を読み込みます。記録はこの携帯の中にだけ保存されます。</p><button class="btn" data-a="load">記録ファイルを選ぶ</button><p class="sub" id="msg"></p>${warn()}`;return}
+  const ds=[];DB.races.forEach(r=>{if(!ds.find(d=>d.date===r.date&&d.place===r.place))ds.push(r)});
+  app.innerHTML=`<h1>いのオート</h1>${warn()}`+ds.map(d=>{const rr=dayRaces(d),m=wallet(d),k=ds.indexOf(d);
+    return `<h2>${jd(d.date)} ${E(d.place)}</h2><p>${E(d.title)}<br><span class="sub">${E(d.grade||'普通開催')}・この日の持ち金は1万円から</span></p>
+    <div class="money"><span>持ち金</span><b class="num">${yen(m)}</b></div><ul class="rl">`+rr.map(r=>{const s=rs(r.id),g=back(r)-stake(r.id);
+      return `<li><button data-a="open" data-id="${r.id}"><span class="no num">${r.no}R</span><span><strong>${E(r.name)}</strong><small>${E(r.start)}発走・${r.dist}m・${r.sit===5?'斑':SIT[r.sit]}走路</small></span><span class="st num ${s.done?(g>0?'plus':g<0?'minus':''):''}">${s.done?(s.bets.length?(g>0?'+':'')+yen(g):'見ただけ'):'これから'}</span></button></li>`}).join('')+
+    `</ul><button class="btn b2" data-a="reset" data-k="${k}">この日を最初からやり直す</button>`}).join('')+
+    `<h2>記録ファイル</h2><button class="btn b2" data-a="load">記録ファイルを読み込み直す・足す</button><p class="sub" id="msg">今は${DB.races.length}レース分が入っています。</p><p class="sub">お金はすべて遊びの数字で、本物の車券は買えません。</p>`;
+  home.ds=ds}
+const cur=()=>DB.races.find(r=>r.id===view.id);
+function race(){const r=cur(),s=rs(r.id),st=view.s||'paper';
+  app.innerHTML=`<button class="btn b2" data-a="home" style="width:auto;margin:0 0 10px;min-height:46px">レース一覧へ</button>
+  <h1>${E(r.place)} ${r.no}R ${E(r.name)}</h1><p class="sub">${jd(r.date)}・${E(r.title)}</p>
+  <div class="cond"><span>天気 <b>${E(r.w)}</b></span><span class="${r.sit===1?'wet':''}">走路 <b>${SIT[r.sit]}</b></span><span>距離 <b class="num">${r.dist}m</b></span><span>気温 <b class="num">${E(r.temp)}℃</b></span><span>走路温度 <b class="num">${E(r.rt)}℃</b></span></div>
+  <div class="steps">${[['paper','新聞'],['buy','車券'],['run','レース'],['res','結果']].map(([k,n])=>`<button data-a="step" data-s="${k}" ${k===st?'aria-current="step"':''} ${k==='res'&&!s.done?'disabled':''}>${n}</button>`).join('')}</div><div id="body"></div>`;
+  ({paper,buy,run,res})[st](r,s)}
+const COLS=[['car','車'],['mk','印'],['who','選手名'],['han','ハンデ'],['tr','試走T'],['rank','ランク'],['r2','2連率'],['r3','3連率'],['st','平均ST'],['ave','良平均'],['runs','近5走']];
+function paper(r,s){
+  const est=r.P.filter(p=>+p.tr>0).map(p=>({p,v:+p.tr+p.han*.001})).sort((a,b)=>a.v-b.v);
+  $('#body').innerHTML=`<p class="legend">見出しを押すと説明、選手名を押すと詳しい成績が出ます。印の欄は押すたびに変わります。横に動かせます。</p>
+  <div class="paperwrap"><table class="np"><thead><tr>${COLS.map(([k,n])=>`<th class="${k==='car'?'fix':''}" ${k==='runs'?'colspan="5"':''}><button data-a="help" data-k="${k}">${n}</button></th>`).join('')}</tr></thead><tbody>${r.P.map(p=>`<tr>
+  <td class="fix"><span class="cn c${p.car}">${p.car}</span></td><td class="mk"><button data-a="mark" data-c="${p.car}" aria-label="${p.car}番の印">${s.marks[p.car]||'・'}</button></td>
+  <td class="who"><button data-a="player" data-p="${p.id}"><b>${E(p.name)}</b><small>${E(p.kana||'')}</small><br><small>${E(p.lg)} ${E(p.ki)}期 ${p.age}歳</small></button></td>
+  <td class="num">${p.han}m</td><td class="tr num">${E(p.tr||'―')}</td><td class="num">${E(p.rank)}</td><td class="num">${E(p.r2??'―')}</td><td class="num">${E(p.r3??'―')}</td><td class="num">${E(p.st??'―')}</td><td class="num">${E(p.ave??'―')}</td>
+  ${[0,1,2,3,4].map(i=>runCell(p.l5[i])).join('')}</tr>`).join('')}</tbody></table></div><p class="legend">近5走は左が新しい順。青い欄は湿走路での成績です。</p>
+  <div class="hint"><b>まずここを見る</b><br>試走タイムは小さいほど調子が良く、0.01秒の差がハンデ10メートル分の目安です。この2つだけで比べると、上位は ${est.slice(0,3).map(x=>`${x.p.car}番`).join('、')} です。${r.sit===1?'<br>今日は湿走路。近5走の青い欄や、選手名を押して出る「湿走路の成績」も見てください。':r.sit===5?'<br>今日は斑走路。乾いた所と濡れた所があり、読みにくいレースです。':''}<br><span class="sub">予想の出発点にする目安で、当たりを約束するものではありません。</span></div>
+  <button class="btn" data-a="step" data-s="${s.done?'res':'buy'}">${s.done?'結果を見る':'車券を買う'}</button>`}
+const runCell=x=>x?`<td class="run num ${x[7]===1?'w':''}">${x[0]} ${E(x[1])}<br><b>${x[8]?E(x[8]):x[3]?x[3]+'着':'―'}</b> ${x[2]}R<br>${E(x[4]??'―')}／${E(x[5]??'―')}</td>`:'<td class="run">―</td>';
+let B={};
+function buy(r,s){
+  if(s.done){$('#body').innerHTML=`<p>このレースは確定しています。</p>${slip(r,s,false)}<button class="btn" data-a="step" data-s="res">結果を見る</button>`;return}
+  if(B.id!==r.id)B={id:r.id,t:'rt3',box:false,sel:[{},{},{}],y:100};
+  const T=TY[B.t],n=B.box||!T.o?1:T.k,heads=n===1?[T.k===1?'選ぶ':'選ぶ（'+T.k+'車以上）']:['1着','2着','3着'].slice(0,n);
+  const cs=combos(r),bal=wallet(r)-stake(r.id),tot=cs.length*B.y;
+  $('#body').innerHTML=`<div class="types">${Object.entries(TY).map(([k,v])=>`<button data-a="type" data-k="${k}" aria-pressed="${k===B.t}">${v.n}</button>`).join('')}</div>
+  <p><b>${T.n}</b>：${T.d}</p>${T.o?`<div class="seg"><button data-a="box" data-v="" aria-pressed="${!B.box}">着順で選ぶ</button><button data-a="box" data-v="1" aria-pressed="${B.box}">ボックス</button></div>${B.box?'<p class="sub">ボックスは、選んだ車の順番をすべて入れ替えて買う方法です。点数が増えます。</p>':''}`:''}
+  <div class="card"><div class="h">${E(r.place)} ${r.no}R　${T.n}</div><table><thead><tr><th>車</th><th class="nm">選手名</th>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${r.P.map(p=>`<tr><td>${C(p.car)}</td><td class="nm">${s.marks[p.car]||''} ${E(p.name)}</td>${heads.map((h,i)=>`<td><button class="pick" data-a="pick" data-i="${i}" data-c="${p.car}" aria-pressed="${!!B.sel[i][p.car]}" aria-label="${h} ${p.car}番">${p.car}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="amt"><button data-a="amt" data-d="-100" aria-label="100円減らす">−</button><b class="num">${yen(B.y)}</b><button data-a="amt" data-d="100" aria-label="100円増やす">＋</button><button data-a="amt" data-d="1000" style="width:auto;padding:0 10px;font-size:17px">＋1,000</button></div>
+  <p class="num">${cs.length}点 × ${yen(B.y)} ＝ <b>${yen(tot)}</b>${cs.length===1?`　倍率 ${oddsTxt(odds(r,B.t,cs[0]))}倍`:''}<br><span class="sub">残り ${yen(bal)}</span></p>
+  <button class="btn b2" data-a="add" ${!cs.length||tot>bal?'disabled':''}>${tot>bal&&cs.length?'お金が足りません':'投票カードに入れる'}</button>
+  ${slip(r,s,true)}<button class="btn" data-a="vote">${s.bets.length?`${yen(stake(r.id))}で投票してレースへ`:'買わずにレースを見る'}</button><p class="sub">投票すると、このレースは変更できません。</p>`}
+function combos(r){const T=TY[B.t],cars=r.P.filter(p=>!p.absent).map(p=>p.car);
+  if(T.o){const sel=[0,1,2].slice(0,T.k).map(i=>cars.filter(c=>B.sel[B.box?0:i][c]));let o=[[]];for(const col of sel)o=o.flatMap(a=>col.filter(c=>!a.includes(c)).map(c=>[...a,c]));return o}
+  const sel=cars.filter(c=>B.sel[0][c]),o=[];const rec=(a,i)=>{if(a.length===T.k){o.push(a);return}for(let j=i;j<sel.length;j++)rec([...a,sel[j]],j+1)};rec([],0);return o}
+function slip(r,s,edit){if(!s.bets.length)return edit?'<h2>投票カード</h2><p class="sub">まだ何も入っていません。</p>':'<p class="sub">このレースは車券を買っていません。</p>';
+  return `<h2>投票カード</h2><ul class="slip">${s.bets.map((b,i)=>{const o=odds(r,b.t,b.c),v=s.done?pay(r,b):0;return `<li><span><b>${TY[b.t].n} ${label(b.t,b.c)}</b><br><small class="num">${oddsTxt(o)}倍</small></span><span class="num">${yen(b.y)}${s.done?`<br><b class="${v?'plus':''}">${v?'当たり '+yen(v):'はずれ'}</b>`:''}</span>${edit?`<button class="del" data-a="del" data-i="${i}">消す</button>`:'<span></span>'}</li>`}).join('')}</ul>`}
+/* レース画面 */
+function run(r,s){
+  if(!s.done&&view.s==='run'&&!view.ok){$('#body').innerHTML=`<p>先に「車券」で投票するか、「買わずにレースを見る」を押してください。</p><button class="btn" data-a="step" data-s="buy">車券へ</button>`;return}
+  $('#body').innerHTML=`<svg id="track" viewBox="0 0 360 210" role="img" aria-label="周回のようす"><rect x="16" y="16" width="328" height="178" rx="89" fill="${r.sit===1?'#a9bccd':r.sit===5?'#bfc4c4':'#cfcdc5'}" stroke="#17181a" stroke-width="2"/><rect x="66" y="66" width="228" height="78" rx="39" fill="#f8f7f3" stroke="#17181a" stroke-width="2"/><line x1="180" y1="144" x2="180" y2="194" stroke="#b8171f" stroke-width="3"/><text x="180" y="110" text-anchor="middle" font-size="17" font-weight="700" fill="#17181a" id="tl"></text><g id="cars"></g></svg>
+  <div class="lapno" id="lapno">スタート</div><div class="order" id="order"></div><p class="call" id="call" aria-live="polite"></p><button class="btn b2" data-a="skip">結果まで飛ばす</button><p class="sub">周ごとの順位は実際の記録どおりです。周の途中の動きは簡単に描いています。</p>`;
+  const L=r.lap,last=L.length-1,first=r.P.map(p=>p.car),g=$('#cars');
+  const col=['','#fff','#1c1c1c','#d8202a','#1f63c4','#f6d51f','#1f8a43','#ef7d1a','#f3a0bd'],fg=['','#111','#fff','#fff','#fff','#111','#fff','#111','#111'];
+  g.innerHTML=first.map(c=>`<g id="m${c}"><circle r="11" fill="${col[c]}" stroke="#17181a" stroke-width="1.5"/><text y="5" text-anchor="middle" font-size="14" font-weight="800" fill="${fg[c]}">${c}</text></g>`).join('');
+  const w=228-78,R=64,len=2*w+2*Math.PI*R,pos=d=>{d=((d%len)+len)%len;const x0=180,yb=169;/* 下の直線の中央から左回り（反時計） */
+    if(d<w/2)return[x0+d,yb];d-=w/2;if(d<Math.PI*R){const a=d/R;return[x0+w/2+R*Math.sin(a),105+R*Math.cos(a)]}d-=Math.PI*R;if(d<w)return[x0+w/2-d,41];d-=w;if(d<Math.PI*R){const a=d/R;return[x0-w/2-R*Math.sin(a),105-R*Math.cos(a)]}d-=Math.PI*R;return[x0-w/2+d,yb]};
+  const fallTxt=i=>r.R.filter(f=>f.acc&&(i===0?!L[0].r.includes(f.car):L[i-1].r.includes(f.car)&&!L[i].r.includes(f.car)));
+  const MS=2300;let t0=null,shown=-1;
+  const frame=t=>{if(!document.getElementById('cars'))return;t0??=t;const q0=(t-t0)/MS,q=q0<.4?q0/.4:q0+.6,i=Math.min(Math.floor(q),L.length);
+    if(i>shown){shown=i;if(i>0){const k=i-1;$('#lapno').textContent=k===last?'ゴール':`${L[k].n}周目に入る`;$('#tl').textContent=k===last?'ゴール':`あと${last-k}周`;
+      $('#order').innerHTML=L[k].r.map(C).join('');
+      const f=fallTxt(k),lead=L[k].r[0],ch=k>0&&L[k-1].r[0]!==lead;
+      $('#call').textContent=[f.map(x=>`${x.car}番 ${P(r,x.car).name} が${x.acc.includes('落')?'落車！':'競走をやめた'}`).join('　'),ch?`先頭は${lead}番 ${P(r,lead).name} に変わった！`:k===0||k===last?`先頭は${lead}番 ${P(r,lead).name}`:''].filter(Boolean).join('　')}
+      if(i>=L.length){finish(r,s);return}}
+    const a=i?L[i-1].r:first,b=L[i].r,u=q-i,e=u*u*(3-2*u);
+    for(const c of first){const m=document.getElementById('m'+c),ia=a.indexOf(c),ib=b.indexOf(c);if(ia<0){m.setAttribute('visibility','hidden');continue}
+      if(ib<0&&u>.5){m.setAttribute('opacity',String(Math.max(.15,1-(u-.5)*2)));if(u>.95)m.setAttribute('visibility','hidden');continue}
+      const rk=ib<0?ia:ia+(ib-ia)*e,[x,y]=pos((i?i-1+u:(u-1)*.2)*len-rk*25);m.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})`)}
+    timer=requestAnimationFrame(frame)};
+  timer=requestAnimationFrame(frame)}
+function finish(r,s){cancelAnimationFrame(timer);if(!s.done){s.done=true;keep()}setTimeout(()=>{if(view.id===r.id&&view.s==='run'){const b=document.querySelector('[data-a=skip]');if(b){b.textContent='結果を見る';b.className='btn'}document.querySelector('[data-s=res]')?.removeAttribute('disabled')}},50)}
+function res(r,s){const g=back(r)-stake(r.id),L=r.lap,nx=dayRaces(r).find(x=>!rs(x.id).done);
+  $('#body').innerHTML=`${s.bets.length?`<p class="big">${back(r)?'的中！ 払い戻し '+yen(back(r)):'はずれ'}<br><span class="num ${g>=0?'plus':'minus'}">収支 ${g>0?'+':''}${yen(g)}</span></p>`:''}
+  <h2>会話のタネ</h2><ul class="tane">${facts(r).map(f=>`<li>${E(f)}</li>`).join('')}</ul>
+  <h2>着順</h2><div class="scroll"><table class="tb"><tr><th>着</th><th>車</th><th class="l">選手名</th><th>ハンデ</th><th>試走</th><th>競走</th><th>ST</th></tr>${r.R.map(x=>{const p=P(r,x.car);return `<tr><td><b>${x.acc?E(x.acc):x.o}</b></td><td>${C(x.car)}</td><td class="l">${s.marks[x.car]||''} ${E(p.name)}</td><td class="num">${p.han}</td><td class="num">${E(p.tr)}</td><td class="num">${E(x.t??'―')}</td><td class="num">${E(x.st??'―')}</td></tr>`}).join('')}</table></div>
+  <h2>払戻金（100円につき）</h2><table class="tb"><tr><th>車券</th><th>当たり</th><th>払戻金</th><th>人気</th></tr>${Object.keys(TY).flatMap(t=>(r.pay[t]||[]).map(p=>`<tr><td>${TY[t].n}</td><td class="num">${label(t,p.c)}</td><td class="num"><b>${yen(p.y)}</b></td><td class="num">${p.pop}</td></tr>`)).join('')}</table>
+  ${slip(r,s,false)}
+  <h2>周ごとの順位</h2><p class="sub">左が先頭です。その周に入る時の順位です。</p><div class="scroll"><table class="tb">${L.map((l,i)=>`<tr><th style="white-space:nowrap">${i===L.length-1?'ゴール':l.n+'周目'}</th>${Array.from({length:r.P.length},(_,j)=>`<td>${l.r[j]?C(l.r[j]):''}</td>`).join('')}</tr>`).join('')}</table></div>
+  ${nx?`<button class="btn" data-a="open" data-id="${nx.id}">${nx.no}Rの新聞へ</button>`:'<button class="btn" data-a="home">レース一覧へ</button>'}<button class="btn b2" data-a="replay">レースをもう一度見る</button>`}
+/* 図鑑 */
+function met(){const m={};DB.races.forEach(r=>{if(!rs(r.id).done)return;r.P.forEach(p=>{const x=r.R.find(z=>z.car===p.car);(m[p.id]??={p,l:[]}).l.push([r,x])})});return m}
+function zukan(){const m=Object.values(met()).sort((a,b)=>(a.p.kana||a.p.name).localeCompare(b.p.kana||b.p.name,'ja'));
+  const all=new Set(DB.races.flatMap(r=>r.P.map(p=>p.id))).size;
+  app.innerHTML=`<h1>選手図鑑</h1><p>結果まで見たレースの選手がたまります。${m.length}人／${all}人</p>${m.length?m.map(({p,l})=>`<button class="pl" data-a="player" data-p="${p.id}"><span><b>${E(p.name)}</b> <span class="sub">${E(p.kana||'')}</span><br><span class="sub">${E(p.lg)}・${E(p.ki)}期</span></span><span class="num">${l.map(([r,x])=>x.acc?E(x.acc):x.o+'着').join('、')}</span></button>`).join(''):'<p class="hint">まだいません。レースを1つ見ると、出ていた選手が入ります。</p>'}`}
+function player(id){const rr=DB.races.filter(r=>r.P.some(p=>p.id===id)),r=(view.t==='race'&&cur()?.P.some(p=>p.id===id))?cur():rr[0],p=r.P.find(x=>x.id===id),seen=rr.filter(x=>rs(x.id).done);
+  const tbl=a=>a.length?`<div class="scroll"><table class="tb"><tr><th>日</th><th>場</th><th>着</th><th>走路</th><th>試走</th><th>競走</th></tr>${a.map(x=>`<tr class="num"><td>${x[0]}</td><td>${E(x[1])}</td><td><b>${E(x[8]||x[3]||'―')}</b></td><td>${SIT[x[7]]??'―'}</td><td>${E(x[4]??'―')}</td><td>${E(x[5]??'―')}</td></tr>`).join('')}</table></div>`:'<p class="sub">過去90日の記録はありません。</p>';
+  show(`<h1>${E(p.name)}</h1><p>${E(p.kana||'')}<br>${E(p.lg)}所属・${E(p.ki)}期・当時${p.age}歳<br>ランク ${E(p.rank)}・競走車「${E(p.bike)}」</p>${seen.length?`<h2>見たレース</h2>${seen.map(x=>{const z=x.R.find(q=>q.car===x.P.find(y=>y.id===id).car);return `<p>${jd(x.date)} ${E(x.place)}${x.no}R（${SIT[x.sit]}走路）：<b>${z.acc?E(z.acc):z.o+'着'}</b></p>`}).join('')}`:''}<h2>近5走</h2>${tbl(p.l5)}<h2>湿走路の成績</h2>${tbl(p.wet)}`)}
+/* 用語 */
+const W=[['車券の種類',[['3連単（さんれんたん）','1着・2着・3着を順番どおりに当てる。当てにくいぶん、払い戻しが大きくなりやすい。'],['3連複（さんれんぷく）','3着までの3車を当てる。順番は問わない。'],['2連単（にれんたん）','1着・2着を順番どおりに当てる。'],['2連複（にれんぷく）','2着までの2車を当てる。順番は問わない。'],['ワイド','選んだ2車が、両方とも3着までに入れば当たり。'],['単勝・複勝','単勝は1着を当てる。複勝は3着までに入れば当たり。'],['ボックス','選んだ車の組み合わせを、全部まとめて買う方法。'],['オッズ','払い戻しの倍率。5.0倍なら100円が500円になる。人気があるほど低い。'],['本命・穴','人気どおりの選手が本命。人気が薄い選手が来ることを「穴」と言う。']]],
+['新聞の言葉',[['車番','1白・2黒・3赤・4青・5黄・6緑・7橙・8桃。番号ごとに色が決まっている。'],['印（◎○▲△）','◎が本命、○が対抗、▲が単穴、△が押さえ。予想する人の評価を表す。'],['ハンデ','実力差をうめるため、強い選手ほど後ろからスタートする。「10m」なら10メートル後ろ。'],['0オープン（ゼロオープン）','全員がハンデなしの同じ位置から走るレース。「ゼロハン」はハンデ0メートルのこと。'],['試走タイム','レース前に全力で走って測る、100メートルあたりの秒数。小さいほど調子が良い。'],['競走タイム','本番での、100メートルあたりの秒数。'],['ST（スタートタイミング）','スタートの合図から出るまでの秒数。小さいほど良いスタート。'],['ランク','S・A・Bの3段階。Sが一番上で、数字は順位を表す。S-1が全国1位。'],['2連率・3連率','2着まで、3着までに入った割合。'],['期','選手になった時期。同じ期の選手は「同期」。'],['LG（ロッカーグラウンド）','選手が所属しているレース場。']]],
+['レースと天気',[['良走路','乾いた路面。タイムが速くなる。'],['湿走路（しつそうろ）','雨などで濡れた路面。滑りやすく、タイムが遅くなる。雨が得意な選手と苦手な選手がいる。'],['斑走路（ぶちそうろ）','乾いた所と濡れた所が混ざった、半乾きの路面。'],['1周と距離','1周は500メートル。3100メートルなら6周ほど走る。左回り。'],['落車','転倒すること。'],['反則妨害（反妨）','ほかの選手に不利を与えた反則。'],['フライング','合図より早く出てしまうこと。'],['逃げ切り','前に出た選手が、最後まで抜かれずに勝つこと。'],['さばく','前の選手を1人ずつ抜いていくこと。']]],
+['大会の言葉',[['SG・G1・G2','大会の格。SGが一番上で、G1、G2と続く。'],['優勝戦','大会の最後に、勝ち上がった選手で優勝を決めるレース。'],['節（せつ）','何日か続く1回の開催のこと。「今節」「前節」と言う。'],['優出（ゆうしゅつ）','優勝戦に進むこと。']]]];
+function words(){app.innerHTML='<h1>用語</h1><p>友人の話に出てきそうな言葉です。</p>'+W.map(([h,a])=>`<h2>${h}</h2><dl>${a.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>`).join('')}
+const HELP={car:['車番','その選手の番号です。番号ごとに色が決まっています。'],mk:['印','自分の予想を書き込む欄です。◎本命、○対抗、▲単穴、△押さえ。押すたびに変わります。'],who:['選手名','名前の下は、所属しているレース場、期（選手になった時期）、当時の年齢です。'],han:['ハンデ','スタートの位置です。強い選手ほど後ろから出ます。10メートル後ろなら10mです。'],tr:['試走タイム','レース前に全力で走った、100メートルあたりの秒数です。小さいほど調子が良いと考えます。予想で一番よく見る数字です。'],rank:['ランク','Sが一番上、次がA、Bです。数字は順位で、小さいほど上です。'],r2:['2連率','2着までに入った割合です。50なら2回に1回です。'],r3:['3連率','3着までに入った割合です。'],st:['平均ST','スタートの合図から出るまでの平均の秒数です。小さいほどスタートが上手です。'],ave:['良平均','乾いた走路での、競走タイムの平均です。小さいほど速い選手です。'],runs:['近5走','最近の5レースです。上から、日付と場、着順とレース番号、試走タイム／競走タイム。青い欄は湿走路です。']};
+function show(h){$('#dlgb').innerHTML=h;$('#dlg').showModal();$('#dlg').scrollTop=0}
+$('#dlgc').onclick=()=>$('#dlg').close();
+$('#dlg').onclick=e=>{if(e.target===$('#dlg'))$('#dlg').close()};
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go({t:b.dataset.t})};
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let m;
+  try{const d=JSON.parse(await f.text());if(d.format!=='ino-autorace'||!Array.isArray(d.races)||!d.races.length)throw 0;
+    const x=new Map(DB.races.map(r=>[r.id,r]));d.races.forEach(r=>x.set(r.id,r));DB={races:[...x.values()]};save('inoauto_data',DB);go({t:'home'});m=`読み込みました。今は${DB.races.length}レース分です。`}
+  catch(_){m='このファイルは読み込めませんでした。「autorace-kiroku.json」を選んでください。'}
+  if($('#msg'))$('#msg').textContent=m};
+app.onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const d=b.dataset,r=view.t==='race'?cur():null,s=r&&rs(r.id);
+  const redraw=()=>{const y=scrollY;race();scrollTo(0,y)};
+  switch(d.a){
+  case'load':$('#file').click();break;
+  case'home':go({t:'home'});break;
+  case'open':go({t:'race',id:d.id,s:rs(d.id).done?'res':'paper'});break;
+  case'step':go({t:'race',id:r.id,s:d.s,ok:s.done});break;
+  case'reset':{const day=home.ds[+d.k];show(`<h1>やり直しますか？</h1><p>${jd(day.date)} ${E(day.place)}の印・車券・結果を消して、1万円に戻します。</p><button class="btn" id="yes">やり直す</button>`);$('#yes').onclick=()=>{dayRaces(day).forEach(x=>delete S.races[x.id]);B={};keep();$('#dlg').close();home()};break}
+  case'mark':{const m=['','◎','○','▲','△'],n=m[(m.indexOf(s.marks[d.c]||'')+1)%5];s.marks[d.c]=n;b.textContent=n||'・';keep();break}
+  case'help':show(`<h1>${HELP[d.k][0]}</h1><p>${HELP[d.k][1]}</p>`);break;
+  case'player':player(d.p);break;
+  case'type':B.t=d.k;B.sel=[{},{},{}];redraw();break;
+  case'box':B.box=!!d.v;B.sel=[{},{},{}];redraw();break;
+  case'pick':B.sel[d.i][d.c]=!B.sel[d.i][d.c];redraw();break;
+  case'amt':B.y=Math.min(START*100,Math.max(100,B.y+ +d.d));redraw();break;
+  case'add':for(const c of combos(r)){const o=s.bets.find(x=>x.t===B.t&&x.c.join()===c.join());o?o.y+=B.y:s.bets.push({t:B.t,c,y:B.y})}B.sel=[{},{},{}];keep();redraw();break;
+  case'del':s.bets.splice(+d.i,1);keep();redraw();break;
+  case'vote':go({t:'race',id:r.id,s:'run',ok:true});break;
+  case'replay':go({t:'race',id:r.id,s:'run',ok:true});break;
+  case'skip':finish(r,s);go({t:'race',id:r.id,s:'res'});break}};
+render();
+</script>
+</body>
+</html>
