@@ -71,6 +71,30 @@ table{border-collapse:collapse}
 .slip{list-style:none;margin:0;padding:0}.slip li{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center;border-bottom:1px solid var(--hair);padding:8px 0}
 .slip .del{border:1px solid var(--ink);background:none;min-height:40px;border-radius:4px;padding:0 10px}
 .slip small{color:var(--sub)}
+/* マークシート */
+.ms{position:relative;background:#fbf8f1;border:1.5px solid var(--mc);padding:0 10px 14px 26px;margin:12px 0;color:var(--mc);--mc:#9c3b1c}
+.ms.f{--mc:#1f4f86;background:#f5f8fb}
+.ms::before{content:"";position:absolute;left:6px;top:10px;bottom:10px;width:11px;background:repeating-linear-gradient(#17181a 0 6px,transparent 6px 22px)}
+.ms .ttl{background:var(--mc);color:#fff;margin:0 -10px 0 -4px;padding:5px 10px;font-weight:700;display:flex;justify-content:space-between}
+.ms fieldset{border:0;border-top:1px solid var(--mc);margin:0;padding:8px 0 10px;min-width:0}
+.ms legend{float:left;width:100%;font-weight:700;padding:0 0 6px;font-size:17px}.ms legend small{font-weight:400;font-size:14px}
+.ms legend+*{clear:both}
+.bs{display:flex;flex-wrap:wrap;gap:7px}
+.bub{min-width:44px;height:46px;padding:0 9px;border:1.5px solid var(--mc);border-radius:23px;background:#fff;color:var(--mc);font-weight:700;font-size:17px;line-height:1}
+.bub[aria-pressed=true]{background:radial-gradient(ellipse at 40% 45%,#2b2c30 0 55%,#4a4b50 80%,#77787c 100%);border-color:#2b2c30;color:#fff}
+.ms table{width:100%}.ms td,.ms th{padding:3px 2px;text-align:center;font-size:15px}.ms td.nm{text-align:left;color:var(--ink);font-size:15px;white-space:nowrap;overflow:hidden;max-width:118px;text-overflow:ellipsis}
+.ms td .bub{width:100%;max-width:64px}
+.mc{background:#2c3036;color:#fff;border-radius:8px;padding:14px;margin:14px 0}
+.mc .scr{background:#dfe9e3;color:#17181a;border-radius:4px;padding:12px;font-size:18px}
+.mc .scr p{margin:4px 0}.mc .cash{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mc .cash button{flex:1 1 30%;min-height:50px;border:0;border-radius:4px;background:#f1efe6;color:#17181a;font-weight:700}
+.mc .cash button:disabled{background:#6a6e75;color:#b9bcc1}
+.slot{height:10px;background:#0d0e10;border-radius:5px;margin:12px 0 0}
+.tk{background:#fffdf6;color:#17181a;border:1px solid #17181a;padding:10px 12px;margin:0 auto 10px;max-width:330px;font-variant-numeric:tabular-nums}
+.tk .a{display:flex;justify-content:space-between;font-weight:700}.tk .b{font:800 29px/1.35 var(--mincho);text-align:center}.tk .z{border-top:1px dashed #17181a;margin-top:6px;padding-top:4px;font-size:14px;text-align:center}
+.tk{animation:out .5s ease-out}@keyframes out{from{transform:translateY(-34px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.tk{animation:none}}
+.err{margin:0;padding-left:1.2em}.err li{margin:4px 0}
 /* レース */
 #track{display:block;width:100%;height:auto;background:var(--sheet);border:2px solid var(--line)}
 .order{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;margin:10px 0;align-items:center}
@@ -179,24 +203,72 @@ function paper(r,s){
   <div class="hint"><b>まずここを見る</b><br>試走タイムは小さいほど調子が良く、0.01秒の差がハンデ10メートル分の目安です。この2つだけで比べると、上位は ${est.slice(0,3).map(x=>`${x.p.car}番`).join('、')} です。${r.sit===1?'<br>今日は湿走路。近5走の青い欄や、選手名を押して出る「湿走路の成績」も見てください。':r.sit===5?'<br>今日は斑走路。乾いた所と濡れた所があり、読みにくいレースです。':''}<br><span class="sub">予想の出発点にする目安で、当たりを約束するものではありません。</span></div>
   <button class="btn" data-a="step" data-s="${s.done?'res':'buy'}">${s.done?'結果を見る':'車券を買う'}</button>`}
 const runCell=x=>x?`<td class="run num ${x[7]===1?'w':''}">${x[0]} ${E(x[1])}<br><b>${x[8]?E(x[8]):x[3]?x[3]+'着':'―'}</b> ${x[2]}R<br>${E(x[4]??'―')}／${E(x[5]??'―')}</td>`:'<td class="run">―</td>';
-let B={};
+let B={},M={};
+const sheetMode=()=>S.pref!=='easy';
+const modeSeg=()=>`<div class="seg"><button data-a="mode" data-v="sheet" aria-pressed="${sheetMode()}">マークシート</button><button data-a="mode" data-v="easy" aria-pressed="${!sheetMode()}">かんたん</button></div>`;
+/* マークシートと券売機 */
+const PLACES=['川口','伊勢崎','浜松','飯塚','山陽'],NUMS=[1,2,3,4,5,10,20,30,40,50],UNITS=[['100','百円'],['1000','千円'],['10000','万円']];
+const blank=(id,kind)=>({id,kind,st:'card',pl:{},no:{},t:{},way:{},c:[{},{},{}],n:{},u:{},cash:0,out:[]});
+const on=o=>Object.keys(o).filter(k=>o[k]);
+function readCard(r){const e=[],one=(o,name)=>{const a=on(o);if(!a.length)e.push(`「${name}」が塗られていません。`);else if(a.length>1)e.push(`「${name}」が${a.length}つ塗られています。1つだけにします。`);return a.length===1?a[0]:null};
+  const pl=one(M.pl,'場名'),no=one(M.no,'レース'),t=one(M.t,'式別'),T=TY[t];
+  if(pl&&pl!==r.place)e.push(`場名が「${pl}」です。このレースは${r.place}です。`);
+  if(no&&+no!==r.no)e.push(`レースが${no}Rです。今買うのは${r.no}Rです。`);
+  const cols=M.c.map(x=>on(x).map(Number));let cs=[];
+  if(M.kind==='n'){if(T){let ok=true;for(let i=0;i<3;i++){const h=colName(t,i);
+      if(i<T.k){if(cols[i].length!==1){ok=false;e.push(cols[i].length?`「${h}」が${cols[i].length}つ塗られています。通常カードは1つだけです。`:`「${h}」が塗られていません。`)}}
+      else if(cols[i].length){ok=false;e.push(`${T.n}では、${i+1}列目は使いません。消してください。`)}}
+      if(ok){const c=cols.slice(0,T.k).map(x=>x[0]);if(new Set(c).size<c.length)e.push('同じ車を2回塗っています。');else cs=[T.o?c:c.sort((a,b)=>a-b)]}}}
+  else{const w=one(M.way,'買い方');if(T&&w==='box'){if(cols[0].length)e.push('ボックスでは「軸」の列は使いません。');if(cols[1].length<T.k)e.push(`${T.n}のボックスは、「相手」の列に${T.k}車以上塗ります。`);else if(!cols[0].length)cs=combi(T,cols[1])}
+    if(T&&w==='nag'){if(cols[0].length!==1)e.push(cols[0].length?'「軸」は1車だけにします。':'「軸」が塗られていません。');const a=cols[0][0],p=cols[1];
+      if(p.includes(a))e.push('軸の車は「相手」には塗りません。');if(p.length<T.k-1)e.push(`「相手」に${T.k-1}車以上塗ります。`);
+      else if(cols[0].length===1&&!p.includes(a))cs=combi({k:T.k-1,o:T.o},p).map(x=>T.o?[a,...x]:[a,...x].sort((m,n)=>m-n))}}
+  const n=on(M.n).reduce((q,x)=>q+ +x,0);if(!n)e.push('「金額」の数字が塗られていません。');const u=one(M.u,'単位');
+  return{e,cs,t,y:n*(+u||0),n}}
+function combi(T,a){const o=[],rec=(c,i)=>{if(c.length===T.k){o.push(c);return}for(let j=T.o?0:i;j<a.length;j++)if(!c.includes(a[j]))rec([...c,a[j]],j+1)};rec([],0);return o}
+const colName=(t,i)=>t&&!TY[t].o&&TY[t].k>1?`${i+1}車目`:t==='fns'?'選ぶ車':`${i+1}着`;
+function sheet(r,s){if(M.id!==r.id)M=blank(r.id,'n');
+  const bub=(k,v,txt,o)=>`<button class="bub num" data-a="bub" data-f="${k}" data-v="${v}" aria-pressed="${!!o[v]}">${txt}</button>`,bal=wallet(r)-stake(r.id),t=on(M.t).length===1?on(M.t)[0]:null;
+  const bought=s.bets.length?slip(r,s,true):'',race=`<button class="btn ${s.bets.length?'':'b2'}" data-a="vote">${s.bets.length?'車券を持ってレースへ':'買わずにレースを見る'}</button>`;
+  if(M.st!=='card'){const q=readCard(r),tot=q.cs.length*q.y;let h='';
+    if(M.st==='out')h=`<div class="mc"><div class="scr"><p><b>ありがとうございました。</b></p><p>おつり ${yen(M.chg)}</p></div><div class="slot"></div></div>${M.out.map(b=>`<div class="tk"><div class="a"><span>${E(r.place)} ${r.no}R</span><span>${jd(r.date).replace(/（.*/,'')}</span></div><div>${TY[b.t].n}</div><div class="b">${label(b.t,b.c)}</div><div class="a"><span>${E(b.c.map(c=>P(r,c).name.split(' ')[0]).join('・'))}</span><span>${yen(b.y)}</span></div><div class="z">練習用・本物の車券ではありません</div></div>`).join('')}<button class="btn b2" data-a="newcard">もう1枚書く</button>${race}`;
+    else if(q.e.length)h=`<div class="mc"><div class="slot" style="margin:0 0 12px"></div><div class="scr"><p><b>カードを読み取れません。</b></p><ul class="err">${q.e.map(x=>`<li>${x}</li>`).join('')}</ul></div></div><button class="btn" data-a="back">カードを書き直す</button>`;
+    else h=`<div class="mc"><div class="scr"><p><b>${E(r.place)} ${r.no}R　${TY[q.t].n}</b></p><p class="num">${q.cs.slice(0,6).map(c=>label(q.t,c)).join('　')}${q.cs.length>6?`　ほか${q.cs.length-6}点`:''}</p><p class="num">${q.cs.length}点 × ${yen(q.y)}</p><p class="num">合計 <b>${yen(tot)}</b>　入金 <b>${yen(M.cash)}</b></p><p>${tot>bal?`持ち金（${yen(bal)}）では足りません。カードを返します。`:M.cash<tot?'お金を入れてください。':'「発券」を押してください。'}</p></div>
+      ${tot>bal?'':`<div class="cash">${[100,500,1000,5000,10000].map(v=>`<button data-a="cash" data-v="${v}" ${M.cash+v>bal||M.cash>=tot?'disabled':''}>${yen(v)}</button>`).join('')}<button data-a="cash" data-v="0" ${M.cash?'':'disabled'}>お金を戻す</button></div>`}<div class="slot"></div></div>
+      <p class="sub">財布の残り ${yen(bal-M.cash)}</p><button class="btn" data-a="issue" ${tot>bal||M.cash<tot?'disabled':''}>発券</button><button class="btn b2" data-a="back">カードを返してもらう</button>`;
+    $('#body').innerHTML=h+(M.st==='out'?'':'<p class="sub">この券売機の画面は想像で作ったもので、実物とは違います。流れだけ本物と同じです。</p>');return}
+  const f=M.kind==='f',k=t?TY[t].k:3,types=Object.keys(TY).filter(x=>!f||TY[x].k>1),w=on(M.way)[0],
+    heads=f?['軸','相手']:[0,1,2].map(i=>i<k?colName(t,i):'―');
+  $('#body').innerHTML=`${modeSeg()}<div class="types"><button data-a="kind" data-v="n" aria-pressed="${!f}">通常カード</button><button data-a="kind" data-v="f" aria-pressed="${f}">ながし・ボックス</button></div>
+  <p>${f?'何通りもまとめて買うカードです。':'1枚で1通りを買うカードです。はじめはこちらがおすすめです。'}枠を押すと鉛筆で塗り、もう一度押すと消えます。</p>
+  <div class="ms ${f?'f':''}"><div class="ttl"><span>投票カード</span><span>${f?'ながし・ボックス':'通常'}</span></div>
+  <fieldset><legend>① 場名</legend><div class="bs">${PLACES.map(p=>bub('pl',p,p,M.pl)).join('')}</div></fieldset>
+  <fieldset><legend>② レース</legend><div class="bs">${Array.from({length:12},(_,i)=>bub('no',i+1,i+1,M.no)).join('')}</div></fieldset>
+  <fieldset><legend>③ 式別 <small>（車券の種類）</small></legend><div class="bs">${types.map(x=>bub('t',x,TY[x].n,M.t)).join('')}</div>${t?`<p class="sub">${TY[t].d}</p>`:''}</fieldset>
+  ${f?`<fieldset><legend>④ 買い方</legend><div class="bs">${bub('way','box','ボックス',M.way)}${bub('way','nag',t&&TY[t].o?'1着ながし':'ながし',M.way)}</div><p class="sub">${w==='nag'?(t&&TY[t].o?'1着と決めた1車を「軸」に、2着以下に来そうな車を「相手」に塗ります。':'必ず来ると思う1車を「軸」に、組み合わせたい車を「相手」に塗ります。'):w==='box'?'来そうな車を「相手」の列に塗ります。すべての組み合わせを買います。「軸」は使いません。':'ボックスは選んだ車の全部の組み合わせ、ながしは1車を固定して相手を並べる買い方です。'}</p></fieldset>`:''}
+  <fieldset><legend>${f?'⑤':'④'} 組番 <small>（車番の組み合わせ）</small></legend><table><thead><tr><th></th><th></th>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${r.P.map(p=>`<tr><td>${C(p.car)}</td><td class="nm">${s.marks[p.car]||''} ${E(p.name)}</td>${heads.map((h,i)=>`<td><button class="bub num" data-a="bub" data-f="c${i}" data-v="${p.car}" aria-label="${h} ${p.car}番" aria-pressed="${!!M.c[i][p.car]}">${p.car}</button></td>`).join('')}</tr>`).join('')}</tbody></table></fieldset>
+  <fieldset><legend>${f?'⑥':'⑤'} 金額 <small>（1点につき。塗った数字を足します）</small></legend><div class="bs">${NUMS.map(n=>bub('n',n,n,M.n)).join('')}</div></fieldset>
+  <fieldset><legend>${f?'⑦':'⑥'} 単位</legend><div class="bs">${UNITS.map(([v,x])=>bub('u',v,x,M.u)).join('')}</div>${on(M.n).length&&on(M.u).length===1?`<p class="sub num">1点 ${yen(on(M.n).reduce((a,x)=>a+ +x,0)*+on(M.u)[0])}</p>`:''}</fieldset></div>
+  <p class="num">持ち金 <b>${yen(bal)}</b></p><button class="btn" data-a="insert">券売機にカードを入れる</button><button class="btn b2" data-a="newcard">新しいカードに取り替える</button>
+  ${bought}${race}<p class="sub">欄の並びや色は、本物の浜松のカードと同じとは限りません。書く項目は本物にそろえています。</p>`}
 function buy(r,s){
   if(s.done){$('#body').innerHTML=`<p>このレースは確定しています。</p>${slip(r,s,false)}<button class="btn" data-a="step" data-s="res">結果を見る</button>`;return}
+  if(sheetMode()){sheet(r,s);return}
   if(B.id!==r.id)B={id:r.id,t:'rt3',box:false,sel:[{},{},{}],y:100};
   const T=TY[B.t],n=B.box||!T.o?1:T.k,heads=n===1?[T.k===1?'選ぶ':'選ぶ（'+T.k+'車以上）']:['1着','2着','3着'].slice(0,n);
   const cs=combos(r),bal=wallet(r)-stake(r.id),tot=cs.length*B.y;
-  $('#body').innerHTML=`<div class="types">${Object.entries(TY).map(([k,v])=>`<button data-a="type" data-k="${k}" aria-pressed="${k===B.t}">${v.n}</button>`).join('')}</div>
+  $('#body').innerHTML=`${modeSeg()}<div class="types">${Object.entries(TY).map(([k,v])=>`<button data-a="type" data-k="${k}" aria-pressed="${k===B.t}">${v.n}</button>`).join('')}</div>
   <p><b>${T.n}</b>：${T.d}</p>${T.o?`<div class="seg"><button data-a="box" data-v="" aria-pressed="${!B.box}">着順で選ぶ</button><button data-a="box" data-v="1" aria-pressed="${B.box}">ボックス</button></div>${B.box?'<p class="sub">ボックスは、選んだ車の順番をすべて入れ替えて買う方法です。点数が増えます。</p>':''}`:''}
   <div class="card"><div class="h">${E(r.place)} ${r.no}R　${T.n}</div><table><thead><tr><th>車</th><th class="nm">選手名</th>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${r.P.map(p=>`<tr><td>${C(p.car)}</td><td class="nm">${s.marks[p.car]||''} ${E(p.name)}</td>${heads.map((h,i)=>`<td><button class="pick" data-a="pick" data-i="${i}" data-c="${p.car}" aria-pressed="${!!B.sel[i][p.car]}" aria-label="${h} ${p.car}番">${p.car}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>
   <div class="amt"><button data-a="amt" data-d="-100" aria-label="100円減らす">−</button><b class="num">${yen(B.y)}</b><button data-a="amt" data-d="100" aria-label="100円増やす">＋</button><button data-a="amt" data-d="1000" style="width:auto;padding:0 10px;font-size:17px">＋1,000</button></div>
   <p class="num">${cs.length}点 × ${yen(B.y)} ＝ <b>${yen(tot)}</b>${cs.length===1?`　倍率 ${oddsTxt(odds(r,B.t,cs[0]))}倍`:''}<br><span class="sub">残り ${yen(bal)}</span></p>
-  <button class="btn b2" data-a="add" ${!cs.length||tot>bal?'disabled':''}>${tot>bal&&cs.length?'お金が足りません':'投票カードに入れる'}</button>
+  <button class="btn b2" data-a="add" ${!cs.length||tot>bal?'disabled':''}>${tot>bal&&cs.length?'お金が足りません':'買う車券に入れる'}</button>
   ${slip(r,s,true)}<button class="btn" data-a="vote">${s.bets.length?`${yen(stake(r.id))}で投票してレースへ`:'買わずにレースを見る'}</button><p class="sub">投票すると、このレースは変更できません。</p>`}
 function combos(r){const T=TY[B.t],cars=r.P.filter(p=>!p.absent).map(p=>p.car);
   if(T.o){const sel=[0,1,2].slice(0,T.k).map(i=>cars.filter(c=>B.sel[B.box?0:i][c]));let o=[[]];for(const col of sel)o=o.flatMap(a=>col.filter(c=>!a.includes(c)).map(c=>[...a,c]));return o}
   const sel=cars.filter(c=>B.sel[0][c]),o=[];const rec=(a,i)=>{if(a.length===T.k){o.push(a);return}for(let j=i;j<sel.length;j++)rec([...a,sel[j]],j+1)};rec([],0);return o}
-function slip(r,s,edit){if(!s.bets.length)return edit?'<h2>投票カード</h2><p class="sub">まだ何も入っていません。</p>':'<p class="sub">このレースは車券を買っていません。</p>';
-  return `<h2>投票カード</h2><ul class="slip">${s.bets.map((b,i)=>{const o=odds(r,b.t,b.c),v=s.done?pay(r,b):0;return `<li><span><b>${TY[b.t].n} ${label(b.t,b.c)}</b><br><small class="num">${oddsTxt(o)}倍</small></span><span class="num">${yen(b.y)}${s.done?`<br><b class="${v?'plus':''}">${v?'当たり '+yen(v):'はずれ'}</b>`:''}</span>${edit?`<button class="del" data-a="del" data-i="${i}">消す</button>`:'<span></span>'}</li>`}).join('')}</ul>`}
+function slip(r,s,edit){if(!s.bets.length)return edit?'<h2>買う車券</h2><p class="sub">まだ何も入っていません。</p>':'<p class="sub">このレースは車券を買っていません。</p>';
+  return `<h2>${edit?'買う車券':'買った車券'}</h2><ul class="slip">${s.bets.map((b,i)=>{const o=odds(r,b.t,b.c),v=s.done?pay(r,b):0;return `<li><span><b>${TY[b.t].n} ${label(b.t,b.c)}</b><br><small class="num">${oddsTxt(o)}倍</small></span><span class="num">${yen(b.y)}${s.done?`<br><b class="${v?'plus':''}">${v?'当たり '+yen(v):'はずれ'}</b>`:''}</span>${edit&&!b.m?`<button class="del" data-a="del" data-i="${i}">消す</button>`:'<span></span>'}</li>`}).join('')}</ul>`}
 /* レース画面 */
 function run(r,s){
   if(!s.done&&view.s==='run'&&!view.ok){$('#body').innerHTML=`<p>先に「車券」で投票するか、「買わずにレースを見る」を押してください。</p><button class="btn" data-a="step" data-s="buy">車券へ</button>`;return}
@@ -239,7 +311,7 @@ function player(id){const rr=DB.races.filter(r=>r.P.some(p=>p.id===id)),r=(view.
   const tbl=a=>a.length?`<div class="scroll"><table class="tb"><tr><th>日</th><th>場</th><th>着</th><th>走路</th><th>試走</th><th>競走</th></tr>${a.map(x=>`<tr class="num"><td>${x[0]}</td><td>${E(x[1])}</td><td><b>${E(x[8]||x[3]||'―')}</b></td><td>${SIT[x[7]]??'―'}</td><td>${E(x[4]??'―')}</td><td>${E(x[5]??'―')}</td></tr>`).join('')}</table></div>`:'<p class="sub">過去90日の記録はありません。</p>';
   show(`<h1>${E(p.name)}</h1><p>${E(p.kana||'')}<br>${E(p.lg)}所属・${E(p.ki)}期・当時${p.age}歳<br>ランク ${E(p.rank)}・競走車「${E(p.bike)}」</p>${seen.length?`<h2>見たレース</h2>${seen.map(x=>{const z=x.R.find(q=>q.car===x.P.find(y=>y.id===id).car);return `<p>${jd(x.date)} ${E(x.place)}${x.no}R（${SIT[x.sit]}走路）：<b>${z.acc?E(z.acc):z.o+'着'}</b></p>`}).join('')}`:''}<h2>近5走</h2>${tbl(p.l5)}<h2>湿走路の成績</h2>${tbl(p.wet)}`)}
 /* 用語 */
-const W=[['車券の種類',[['3連単（さんれんたん）','1着・2着・3着を順番どおりに当てる。当てにくいぶん、払い戻しが大きくなりやすい。'],['3連複（さんれんぷく）','3着までの3車を当てる。順番は問わない。'],['2連単（にれんたん）','1着・2着を順番どおりに当てる。'],['2連複（にれんぷく）','2着までの2車を当てる。順番は問わない。'],['ワイド','選んだ2車が、両方とも3着までに入れば当たり。'],['単勝・複勝','単勝は1着を当てる。複勝は3着までに入れば当たり。'],['ボックス','選んだ車の組み合わせを、全部まとめて買う方法。'],['オッズ','払い戻しの倍率。5.0倍なら100円が500円になる。人気があるほど低い。'],['本命・穴','人気どおりの選手が本命。人気が薄い選手が来ることを「穴」と言う。']]],
+const W=[['車券の種類',[['3連単（さんれんたん）','1着・2着・3着を順番どおりに当てる。当てにくいぶん、払い戻しが大きくなりやすい。'],['3連複（さんれんぷく）','3着までの3車を当てる。順番は問わない。'],['2連単（にれんたん）','1着・2着を順番どおりに当てる。'],['2連複（にれんぷく）','2着までの2車を当てる。順番は問わない。'],['ワイド','選んだ2車が、両方とも3着までに入れば当たり。'],['単勝・複勝','単勝は1着を当てる。複勝は3着までに入れば当たり。'],['ボックス','選んだ車の組み合わせを、全部まとめて買う方法。'],['ながし','軸にする1車を決めて、相手を何車か並べて買う方法。1着に固定するのが「1着ながし」。'],['軸・相手','ながしで、必ず来ると見る車が「軸」、組み合わせる車が「相手」。'],['投票カード（マークカード）','レース場で車券を買うときに塗る用紙。通常用と、ながし・ボックス用がある。'],['式別','3連単、ワイドなど、車券の種類のこと。'],['組番','車番の組み合わせのこと。'],['オッズ','払い戻しの倍率。5.0倍なら100円が500円になる。人気があるほど低い。'],['本命・穴','人気どおりの選手が本命。人気が薄い選手が来ることを「穴」と言う。']]],
 ['新聞の言葉',[['車番','1白・2黒・3赤・4青・5黄・6緑・7橙・8桃。番号ごとに色が決まっている。'],['印（◎○▲△）','◎が本命、○が対抗、▲が単穴、△が押さえ。予想する人の評価を表す。'],['ハンデ','実力差をうめるため、強い選手ほど後ろからスタートする。「10m」なら10メートル後ろ。'],['0オープン（ゼロオープン）','全員がハンデなしの同じ位置から走るレース。「ゼロハン」はハンデ0メートルのこと。'],['試走タイム','レース前に全力で走って測る、100メートルあたりの秒数。小さいほど調子が良い。'],['競走タイム','本番での、100メートルあたりの秒数。'],['ST（スタートタイミング）','スタートの合図から出るまでの秒数。小さいほど良いスタート。'],['ランク','S・A・Bの3段階。Sが一番上で、数字は順位を表す。S-1が全国1位。'],['2連率・3連率','2着まで、3着までに入った割合。'],['期','選手になった時期。同じ期の選手は「同期」。'],['LG（ロッカーグラウンド）','選手が所属しているレース場。']]],
 ['レースと天気',[['良走路','乾いた路面。タイムが速くなる。'],['湿走路（しつそうろ）','雨などで濡れた路面。滑りやすく、タイムが遅くなる。雨が得意な選手と苦手な選手がいる。'],['斑走路（ぶちそうろ）','乾いた所と濡れた所が混ざった、半乾きの路面。'],['1周と距離','1周は500メートル。3100メートルなら6周ほど走る。左回り。'],['落車','転倒すること。'],['反則妨害（反妨）','ほかの選手に不利を与えた反則。'],['フライング','合図より早く出てしまうこと。'],['逃げ切り','前に出た選手が、最後まで抜かれずに勝つこと。'],['さばく','前の選手を1人ずつ抜いていくこと。']]],
 ['大会の言葉',[['SG・G1・G2','大会の格。SGが一番上で、G1、G2と続く。'],['優勝戦','大会の最後に、勝ち上がった選手で優勝を決めるレース。'],['節（せつ）','何日か続く1回の開催のこと。「今節」「前節」と言う。'],['優出（ゆうしゅつ）','優勝戦に進むこと。']]]];
@@ -261,15 +333,23 @@ app.onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;co
   case'home':go({t:'home'});break;
   case'open':go({t:'race',id:d.id,s:rs(d.id).done?'res':'paper'});break;
   case'step':go({t:'race',id:r.id,s:d.s,ok:s.done});break;
-  case'reset':{const day=home.ds[+d.k];show(`<h1>やり直しますか？</h1><p>${jd(day.date)} ${E(day.place)}の印・車券・結果を消して、1万円に戻します。</p><button class="btn" id="yes">やり直す</button>`);$('#yes').onclick=()=>{dayRaces(day).forEach(x=>delete S.races[x.id]);B={};keep();$('#dlg').close();home()};break}
+  case'reset':{const day=home.ds[+d.k];show(`<h1>やり直しますか？</h1><p>${jd(day.date)} ${E(day.place)}の印・車券・結果を消して、1万円に戻します。</p><button class="btn" id="yes">やり直す</button>`);$('#yes').onclick=()=>{dayRaces(day).forEach(x=>delete S.races[x.id]);B={};M={};keep();$('#dlg').close();home()};break}
   case'mark':{const m=['','◎','○','▲','△'],n=m[(m.indexOf(s.marks[d.c]||'')+1)%5];s.marks[d.c]=n;b.textContent=n||'・';keep();break}
   case'help':show(`<h1>${HELP[d.k][0]}</h1><p>${HELP[d.k][1]}</p>`);break;
   case'player':player(d.p);break;
+  case'mode':S.pref=d.v;keep();redraw();break;
+  case'kind':if(M.kind!==d.v){const o=M;M=blank(r.id,d.v);M.pl=o.pl;M.no=o.no}redraw();break;
+  case'bub':{const o=d.f[0]==='c'?M.c[d.f[1]]:M[d.f];o[d.v]=!o[d.v];redraw();document.querySelector(`[data-f="${d.f}"][data-v="${d.v}"]`)?.focus({preventScroll:true});break}
+  case'newcard':M=blank(r.id,M.kind);go(view);break;
+  case'insert':M.st='read';M.cash=0;go(view);break;
+  case'back':M.st='card';M.cash=0;go(view);break;
+  case'cash':M.cash=+d.v?M.cash+ +d.v:0;redraw();break;
+  case'issue':{const q=readCard(r),tot=q.cs.length*q.y;if(q.e.length||!tot||M.cash<tot||tot>wallet(r)-stake(r.id))break;M.out=q.cs.map(c=>({t:q.t,c,y:q.y,m:1}));s.bets.push(...M.out);keep();M.chg=M.cash-tot;M.cash=0;M.st='out';go(view);break}
   case'type':B.t=d.k;B.sel=[{},{},{}];redraw();break;
   case'box':B.box=!!d.v;B.sel=[{},{},{}];redraw();break;
   case'pick':B.sel[d.i][d.c]=!B.sel[d.i][d.c];redraw();break;
   case'amt':B.y=Math.min(START*100,Math.max(100,B.y+ +d.d));redraw();break;
-  case'add':for(const c of combos(r)){const o=s.bets.find(x=>x.t===B.t&&x.c.join()===c.join());o?o.y+=B.y:s.bets.push({t:B.t,c,y:B.y})}B.sel=[{},{},{}];keep();redraw();break;
+  case'add':for(const c of combos(r)){const o=s.bets.find(x=>!x.m&&x.t===B.t&&x.c.join()===c.join());o?o.y+=B.y:s.bets.push({t:B.t,c,y:B.y})}B.sel=[{},{},{}];keep();redraw();break;
   case'del':s.bets.splice(+d.i,1);keep();redraw();break;
   case'vote':go({t:'race',id:r.id,s:'run',ok:true});break;
   case'replay':go({t:'race',id:r.id,s:'run',ok:true});break;
