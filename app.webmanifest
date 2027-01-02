@@ -1,0 +1,25 @@
+{
+ "id": "/ino-autorace/",
+ "name": "いのオート",
+ "short_name": "いのオート",
+ "lang": "ja",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#BCD3EA",
+ "theme_color": "#BCD3EA",
+ "icons": [
+  {
+   "src": "icon-maru.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icon-maru.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
